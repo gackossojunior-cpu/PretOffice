@@ -6,6 +6,7 @@ from django.conf import settings
 from rest_framework import serializers
 
 from emprunteurs.models import Borrower
+from emprunteurs.serializers import BorrowerSerializer
 from .models import Installment, Loan, LoanApplication, Repayment
 
 
@@ -18,6 +19,10 @@ class LoanApplicationSerializer(serializers.ModelSerializer):
         },
     )
     borrower_name = serializers.SerializerMethodField()
+    borrower_details = BorrowerSerializer(
+        source="borrower",
+        read_only=True
+    )
 
     class Meta:
         model = LoanApplication
@@ -25,6 +30,7 @@ class LoanApplicationSerializer(serializers.ModelSerializer):
             "id",
             "borrower",
             "borrower_name",
+            "borrower_details",
             "lender",
             "amount_requested",
             "duration_months",

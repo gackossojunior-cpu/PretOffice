@@ -134,6 +134,34 @@ class LoanDecisionView(LenderScopedQuerysetMixin, APIView):
         return Response(response_data, status=status.HTTP_200_OK)
 
 
+class ApprovedLoanListView(
+    LenderScopedQuerysetMixin,
+    generics.ListAPIView,
+):
+    serializer_class = LoanSerializer
+    permission_classes = [permissions.IsAuthenticated, HasLenderProfile]
+
+    queryset = Loan.objects.select_related(
+        "application",
+        "application__borrower",
+    )
+
+    lender_filter_fields = LOAN_LENDER_FILTERS
+
+    query_filter_fields = {
+        "status": "status",
+        "borrower": "application__borrower_id",
+    }
+
+    ordering_fields = (
+        "created_at",
+        "principal_amount",
+        "status",
+        "id",
+    )
+
+    default_ordering = ("-disbursed_at",)
+
 class LoanDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated, HasLenderProfile]
     serializer_class = LoanSerializer

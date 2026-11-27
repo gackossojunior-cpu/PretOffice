@@ -271,11 +271,18 @@ export function LoanApplicationsPage() {
         {applicationsQuery.data?.results.length ? (
           <Card className="table-card">
             <DataTable label="Demandes de prêt">
-              <thead><tr><th>Emprunteur</th><th>Montant demandé</th><th>Durée</th><th>Statut</th><th>Créée le</th><th>Décision</th></tr></thead>
+              <thead><tr><th>Emprunteur</th><th>Motif</th><th>Montant</th><th>Durée</th><th>Status</th><th>Créée le</th><th>Décision</th></tr></thead>
               <tbody>
                 {applicationsQuery.data.results.map((application) => (
                   <tr key={application.id}>
-                    <td>{application.borrower_name}</td>
+                    <td>
+                      <strong>{application.borrower_name}</strong>
+                      <br />
+                      <small>{application.borrower_details.phone || "Téléphone non enregistré"}</small>
+                      <br />
+                      <small>{application.borrower_details.email || "E-mail non renseigné"}</small>
+                    </td>
+                    <td>{application.purpose || "Non précisé"}</td>
                     <td><AmountXAF value={application.amount_requested} /></td>
                     <td>{application.duration_months} mois</td>
                     <td><StatusBadge status={applicationStatus(application.status)} /></td>
@@ -311,9 +318,24 @@ export function LoanApplicationsPage() {
               <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { setSelected(null); setDecisionAction("APPROVE"); setPenaltyEnabled(false); setPenaltyType("RATE"); }}>×</button>
             <p className="eyebrow">Demande #{selected.id}</p>
             <h2 id="decision-title">Décision de prêt</h2>
-            <p className="decision-summary">
-              {selected.borrower_name} · <AmountXAF value={selected.amount_requested} /> · {selected.duration_months} mois
-            </p>
+            <div className="decision-summary">
+              <h3>Informations de l'emprunteur</h3>
+
+              <p><strong>Nom :</strong> {selected.borrower_name}</p>
+              <p><strong>Téléphone :</strong> {selected.borrower_details.phone || "—"}</p>
+              <p><strong>E-mail :</strong> {selected.borrower_details.email || "—"}</p>
+              <p><strong>Adresse :</strong> {selected.borrower_details.address || "—"}</p>
+              <p><strong>Profession :</strong> {selected.borrower_details.occupation || "—"}</p>
+              <p><strong>Pièce d'identité :</strong> {selected.borrower_details.national_id || "—"}</p>
+
+              <hr />
+              
+              <h3>Détails de la demande</h3>
+              <p><strong>Montant :</strong> <AmountXAF value={selected.amount_requested} /></p>
+              <p><strong>Durée :</strong> {selected.duration_months} mois</p>
+              <p><strong>Taux demandé :</strong> {selected.interest_rate} %</p>
+              <p><strong>Motif :</strong> {selected.purpose || "Non précisé"}</p>
+            </div>
             <form className="form-stack" onSubmit={decisionForm.handleSubmit((values) => decide.mutate(values))} noValidate>
               <Field label="Décision" id="decision-action">
                 <select

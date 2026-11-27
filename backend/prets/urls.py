@@ -6,6 +6,7 @@ from .views import (
     LoanDetailView,
     LoanInstallmentsView,
     LoanRepaymentsView,
+    ApprovedLoanListView,
 )
 
 urlpatterns = [
@@ -15,4 +16,5 @@ urlpatterns = [
     path("<int:pk>/repayments/", LoanRepaymentsView.as_view(), name="loan-repayments"),
     path("<int:pk>/cancel/", LoanCancellationView.as_view(), name="loan-cancel"),
     path("<int:pk>/", LoanDetailView.as_view(), name="loan-detail"),
+    path("approved/", ApprovedLoanListView.as_view(), name="approved-loan-list"),
 ]

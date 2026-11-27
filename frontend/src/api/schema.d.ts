@@ -493,6 +493,7 @@ export interface components {
             readonly id: number;
             borrower: number;
             readonly borrower_name: string;
+            readonly borrower_details: components["schemas"]["Borrower"];
             readonly lender: number;
             /** Format: decimal */
             amount_requested: string;
@@ -667,6 +668,10 @@ export interface components {
             occupation?: string | null;
             /** Format: uri */
             proof_of_address?: string | null;
+            /** Format: decimal */
+            amount_requested: string;
+            duration_months: number;
+            purpose?: string;
         };
         PublicInvitation: {
             readonly is_valid: boolean;

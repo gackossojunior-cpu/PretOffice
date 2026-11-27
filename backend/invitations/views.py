@@ -18,6 +18,7 @@ from .serializers import (
     InvitationRevokeResponseSerializer,
     InvitationSerializer,
     PublicInvitationSerializer,
+
 )
 
 
@@ -134,9 +135,13 @@ class PublicInvitationApplicationView(generics.CreateAPIView):
 
 
 @transaction.atomic
+
+@transaction.atomic
 def submit_public_application(request, token):
     try:
-        invitation = Invitations.objects.select_for_update().get(token=token)
+        invitation = Invitations.objects.select_for_update().get(
+            token=token
+        )
     except Invitations.DoesNotExist:
         raise NotFound(INVALID_INVITATION_MESSAGE)
 
@@ -156,27 +161,20 @@ def submit_public_application(request, token):
     )
     serializer.is_valid(raise_exception=True)
 
-    used_at = timezone.now()
-    claimed = Invitations.objects.filter(
-        pk=invitation.pk,
-        status="PENDING",
-        expires_at__gt=used_at,
-    ).update(
-        status="USED",
-        used_at=used_at,
-    )
-    if claimed != 1:
-        raise NotFound(INVALID_INVITATION_MESSAGE)
+    borrower = serializer.save(lender=invitation.lender)
 
-    borrower: Borrower = serializer.save(lender=invitation.lender)
-
+    invitation.status = "USED"
+    invitation.used_at = timezone.now()
     invitation.borrower = borrower
-    invitation.save(update_fields=["borrower"])
+    invitation.save(
+        update_fields=["status", "used_at", "borrower"]
+    )
 
     return Response(
         {
             "detail": "Votre demande a été enregistrée avec succès.",
             "borrower_id": borrower.pk,
+            "application_id": serializer.application.pk,
         },
         status=status.HTTP_201_CREATED,
     )
